@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NEW STORY — Mr. Hush</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>NEW STORY ✦</header>
+      <div class="round" id="round"></div>
+      <h1><span id="title1"></span><br /><mark id="title2"></mark></h1>
+      <section>
+        <h2><b>01</b><span id="watch"></span></h2>
+        <video
+          id="story"
+          controls
+          playsinline
+          preload="metadata"
+          poster=""
+        ></video>
+      </section>
+      <section>
+        <h2><b>02</b><span id="task"></span></h2>
+        <p id="instruction"></p>
+        <button class="listen">◖)) Listen to the Task</button>
+        <div id="grid" class="grid"></div>
+        <form id="answer">
+          <div id="slots" class="slots"></div>
+          <button class="unlock" type="submit">UNLOCK</button
+          ><button type="button" id="reset" class="reset"></button>
+          <p id="feedback" role="status"></p>
+        </form>
+      </section>
+      <footer id="footer"></footer>
+    </main>
+  </body>
+</html>
