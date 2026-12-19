@@ -1,13 +1,15 @@
 require("dotenv").config({ path: "/etc/newstory-secrets/.env" });
 const express = require("express");
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
-const admin = require("firebase-admin");
+const { initializeApp, cert } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
 const nodemailer = require("nodemailer");
 
 // Load your Firebase Admin key stored safely on the container
 const serviceAccount = require("/etc/newstory-secrets/firebase-admin.json");
-admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-const db = admin.firestore();
+initializeApp({ credential: cert(serviceAccount) });
+const db = getFirestore();
+
 
 const app = express();
 
