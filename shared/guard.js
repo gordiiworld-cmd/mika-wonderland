@@ -1,68 +1,111 @@
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-import { auth, db } from "/shared/firebase-config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "/shared/firebase-config.js";
 
-// Call this on every quest page (0 = intro, 1 = round1, 2 = round2, etc.)
-export function protectRound(productName, requiredRound) {
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let activeUserEmail = null;
+let activeQuestName = null;
+let activePassIndex = -1; // -1 means legacy single object, >= 0 means index in *_passes array
+
+export function protectRound(questName, requiredRound) {
   onAuthStateChanged(auth, async (user) => {
-    // 1. Not logged in -> send to login.html (and remember where they came from)
     if (!user) {
-      const currentPath = encodeURIComponent(window.location.pathname);
+      const currentPath = encodeURIComponent(window.location.pathname + window.location.search);
       window.location.href = `/login.html?redirect=${currentPath}`;
       return;
     }
 
-    // 2. Look up their purchase record in Firestore
-    const userRef = doc(db, "paid_users", user.email.toLowerCase());
-    const userSnap = await getDoc(userRef);
+    const email = user.email.toLowerCase();
+    const userRef = doc(db, "paid_users", email);
+    const snap = await getDoc(userRef);
 
-    if (!userSnap.exists() || !userSnap.data()[productName]) {
-      alert("No active purchase found for this quest on your account.");
-      window.location.href = "/NEWSTORY/index.html";
-      return;
-    }
-
-    const productData = userSnap.data()[productName];
-    const now = new Date();
-    const startDate = new Date(productData.startsAt);
-    const expireDate = new Date(productData.expiresAt);
-
-    // 3. Too early -> send to waiting room with their start date
-    if (now < startDate) {
-      window.location.href = `/waiting.html?start=${encodeURIComponent(productData.startsAt)}`;
-      return;
-    }
-
-    // 4. Too late -> 3 days are over
-    if (now >= expireDate) {
+    if (!snap.exists()) {
       window.location.href = "/expired.html";
       return;
     }
 
-    // 5. Round check (0 is intro, 1 is round1, etc.)
-    const currentRound = productData.unlockedRound ?? 0;
-    if (currentRound < requiredRound) {
-      const targetFolder = currentRound === 0 ? "intro" : `round${currentRound}`;
-      window.location.href = `/${productName}/${targetFolder}/index.html`;
+    const data = snap.data();
+    const passesKey = `${questName}_passes`;
+
+    // Combine multi-purchase passes with any legacy single-object purchase
+    const passes = Array.isArray(data[passesKey]) ? [...data[passesKey]] : [];
+    if (data[questName]) {
+      passes.push({ ...data[questName], _isLegacy: true });
+    }
+
+    if (passes.length === 0) {
+      window.location.href = "/expired.html";
       return;
     }
 
-    // 6. All checks passed! Reveal the hidden quest content
-    const content = document.getElementById("round-content");
-    if (content) content.style.display = "block";
+    const now = Date.now();
+
+    // 1. Check if ANY pass is currently active right now
+    let activeIdx = passes.findIndex((p) => {
+      const start = Date.parse(p.startsAt);
+      const end = Date.parse(p.expiresAt);
+      return now >= start && now <= end;
+    });
+
+    if (activeIdx !== -1) {
+      const currentPass = passes[activeIdx];
+      const unlocked = currentPass.unlockedRound || 0;
+
+      // Prevent skipping ahead to rounds they haven't unlocked yet
+      if (requiredRound > unlocked) {
+        const targetFolder = unlocked === 0 ? "intro" : `round${unlocked}`;
+        window.location.href = `/${questName}/${targetFolder}/index.html`;
+        return;
+      }
+
+      // Save state so completeRound() updates the exact active pass
+      activeUserEmail = email;
+      activeQuestName = questName;
+      activePassIndex = currentPass._isLegacy ? -1 : activeIdx;
+
+      // Unlock the page!
+      const content = document.getElementById("round-content");
+      if (content) content.style.display = "block";
+      return;
+    }
+
+    // 2. No active pass right now — check for the soonest upcoming pass
+    const upcomingPasses = passes
+      .filter((p) => now < Date.parse(p.startsAt))
+      .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+
+    if (upcomingPasses.length > 0) {
+      window.location.href = `/waiting.html?start=${encodeURIComponent(upcomingPasses[0].startsAt)}`;
+      return;
+    }
+
+    // 3. All passes have expired
+    window.location.href = "/expired.html";
   });
 }
 
-// Call this when the player beats a round to unlock the next one
-export async function completeRound(productName, nextRoundNumber) {
-  const user = auth.currentUser;
-  if (!user) return;
+export async function completeRound(questName, nextRoundNumber) {
+  if (!activeUserEmail) return;
+  const userRef = doc(db, "paid_users", activeUserEmail);
 
-  const userRef = doc(db, "paid_users", user.email.toLowerCase());
-  await updateDoc(userRef, {
-    [`${productName}.unlockedRound`]: nextRoundNumber
-  });
-
-  const nextFolder = nextRoundNumber === 0 ? "intro" : `round${nextRoundNumber}`;
-  window.location.href = `/${productName}/${nextFolder}/index.html`;
+  if (activePassIndex === -1) {
+    // Update legacy single-object record
+    await updateDoc(userRef, {
+      [`${questName}.unlockedRound`]: nextRoundNumber,
+    });
+  } else {
+    // Update the specific pass inside *_passes array
+    const snap = await getDoc(userRef);
+    if (!snap.exists()) return;
+    const passesKey = `${questName}_passes`;
+    const passes = snap.data()[passesKey] || [];
+    if (passes[activePassIndex] && (passes[activePassIndex].unlockedRound || 0) < nextRoundNumber) {
+      passes[activePassIndex].unlockedRound = nextRoundNumber;
+      await updateDoc(userRef, { [passesKey]: passes });
+    }
+  }
 }

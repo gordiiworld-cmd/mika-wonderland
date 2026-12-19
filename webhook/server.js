@@ -2,7 +2,7 @@ require("dotenv").config({ path: "/etc/newstory-secrets/.env" });
 const express = require("express");
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 const { initializeApp, cert } = require("firebase-admin/app");
-const { getFirestore } = require("firebase-admin/firestore");
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const nodemailer = require("nodemailer");
 
 // Load Firebase Admin service account stored outside Git
@@ -75,16 +75,17 @@ app.post("/stripe-webhook", express.raw({ type: "application/json" }), async (re
       const expiresAt = new Date(startLocal.getTime() + 3 * 24 * 60 * 60 * 1000).toISOString();
 
       // 5. Save 3-day access to Firestore
-      await db.collection("paid_users").doc(email).set(
-        {
-          Mr_Hush: {
-            startsAt,
-            expiresAt,
-            unlockedRound: 0,
-          },
-        },
-        { merge: true }
-      );
+       await db.collection("paid_users").doc(email).set(
+     {
+       Mr_Hush_passes: FieldValue.arrayUnion({
+         id: event.id,
+         startsAt,
+         expiresAt,
+         unlockedRound: 0,
+       }),
+     },
+     { merge: true }
+   );
 
       // 6. Send welcome email with full quest URL
       await mailer.sendMail({
