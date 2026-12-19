@@ -3,37 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Patience, Traveler... | NEWSTORY</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0d0d12;
-      color: #f4f4f6;
-      font-family: system-ui, -apple-system, sans-serif;
-      text-align: center;
-      padding: 20px;
-    }
-    .box { max-width: 480px; }
-    h1 { font-size: 2rem; margin-bottom: 12px; }
-    #unlock-time {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: #38bdf8;
-      margin: 14px 0;
-    }
-  </style>
+  <title>Patience, Traveler... — NEW STORY</title>
+  <link rel="stylesheet" href="/shared/portal.css" />
 </head>
 <body>
-  <div class="box">
-    <h1>Patience, Traveler...</h1>
-    <p>Your 3-day quest window is scheduled to unlock on:</p>
-    <div id="unlock-time">Loading...</div>
-    <p>Come back then to begin!</p>
-  </div>
+  <header class="site-header">
+    <a class="brand" href="/">NEW STORY</a>
+    <nav class="top-nav">
+      <a href="/#worlds">Our Worlds</a>
+      <a href="/#our-story">Our Story</a>
+    </nav>
+  </header>
+
+  <main class="portal-stage">
+    <div class="portal-kicker">SHHH... LET'S MAKE IT EXTRAORDINARY</div>
+    <div class="portal-sparkles" aria-hidden="true">✦ ✧ ✦</div>
+
+    <div class="portal-card">
+      <span class="portal-badge pink">COMING SOON</span>
+      <h1>Patience, traveler...</h1>
+      <p class="portal-sub">Mr. Hush is still wrapping your surprise. Your 3-day adventure unlocks on:</p>
+
+      <div class="time-callout">
+        <div class="time-callout-label">Scheduled Unlock Time</div>
+        <div id="unlock-time">Loading...</div>
+      </div>
+
+      <p class="portal-sub" style="margin-bottom: 20px;">Come back once the clock strikes—your world will be waiting.</p>
+      <a class="pill-btn primary" href="/">Return to NEW STORY</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand" href="/">NEW STORY</a>
+    <nav class="footer-nav">
+      <a href="/#worlds">Our Worlds</a>
+      <a href="/#our-story">Our Story</a>
+    </nav>
+    <div class="copyright">© 2026 NEW STORY. All rights reserved.</div>
+  </footer>
 
   <script>
     const params = new URLSearchParams(window.location.search);
@@ -43,8 +51,8 @@
     if (startParam) {
       const unlockDate = new Date(startParam);
       display.textContent = unlockDate.toLocaleString(undefined, {
-        dateStyle: "short",
-        timeStyle: "medium",
+        dateStyle: "medium",
+        timeStyle: "short",
         timeZoneName: "short"
       });
     } else {
