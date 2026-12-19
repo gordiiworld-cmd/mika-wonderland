@@ -34,22 +34,34 @@ app.post("/stripe-webhook", express.raw({ type: "application/json" }), async (re
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
-  if (event.type === "checkout.session.completed") {
+   if (event.type === "checkout.session.completed") {
     const session = event.data.object;
     const email = session.customer_details.email.toLowerCase();
-    // Safely parse any date format the customer enters (falls back to today if invalid/blank)
-    const rawDate = session.custom_fields?.[0]?.text?.value?.trim();
-    const tempDate = rawDate ? new Date(rawDate) : new Date();
+
+    // ⬇️ REPLACE EVERYTHING FROM HERE DOWN TO `try {` WITH THE NEW BLOCK ⬇️
+    const fields = session.custom_fields || [];
+    const dateField = fields.find(f => f.label?.custom?.toLowerCase().includes("date"))?.text?.value?.trim();
+    const tzField = fields.find(f => f.label?.custom?.toLowerCase().includes("time zone"))?.dropdown?.value || "";
+
+const offsetMatch = tzField.match(/UTC([+-]\d{2}:\d{2})/i) || tzField.match(/utc([+-]?)(\d{2})(\d{2})/i);
+    let offset = "Z";
+    if (offsetMatch) {
+      if (offsetMatch.length === 2) {
+        offset = offsetMatch[1];
+      } else {
+        const sign = offsetMatch[1] || "-";
+        offset = `${sign}${offsetMatch[2]}:${offsetMatch[3]}`;
+      }
+    }
+    const tempDate = dateField ? new Date(dateField) : new Date();
     const validDate = !isNaN(tempDate.getTime()) ? tempDate : new Date();
+    const yyyy = validDate.getUTCFullYear();
+    const mm = String(validDate.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(validDate.getUTCDate()).padStart(2, "0");
 
-    const startsAt = new Date(Date.UTC(
-      validDate.getUTCFullYear(),
-      validDate.getUTCMonth(),
-      validDate.getUTCDate()
-    )).toISOString();
-
-    const expiresAt = new Date(Date.parse(startsAt) + 3 * 24 * 60 * 60 * 1000).toISOString();
-
+    const startLocal = new Date(`${yyyy}-${mm}-${dd}T00:00:00${offset}`);
+    const startsAt = startLocal.toISOString();
+    const expiresAt = new Date(startLocal.getTime() + 3 * 24 * 60 * 60 * 1000).toISOString();
 
     try {
       // 1. Save 3-day access to Firestore

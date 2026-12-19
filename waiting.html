@@ -1,26 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Quest Not Started Yet</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patience, Traveler... | NEWSTORY</title>
   <style>
-    body { font-family: sans-serif; background: #111; color: #fff; display: flex; justify-content: center; align-items: center; height: 100vh; text-align: center; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0d0d12;
+      color: #f4f4f6;
+      font-family: system-ui, -apple-system, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    .box { max-width: 480px; }
+    h1 { font-size: 2rem; margin-bottom: 12px; }
+    #unlock-time {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin: 14px 0;
+    }
   </style>
 </head>
 <body>
-  <div>
+  <div class="box">
     <h1>Patience, Traveler...</h1>
     <p>Your 3-day quest window is scheduled to unlock on:</p>
-    <h2 id="unlock-date" style="color: #4cc9f0;">Loading...</h2>
+    <div id="unlock-time">Loading...</div>
     <p>Come back then to begin!</p>
   </div>
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const startStr = params.get("start");
-    document.getElementById("unlock-date").textContent = startStr 
-      ? new Date(startStr).toLocaleString() 
-      : "Your scheduled date";
+    const startParam = params.get("start");
+    const display = document.getElementById("unlock-time");
+
+    if (startParam) {
+      const unlockDate = new Date(startParam);
+      display.textContent = unlockDate.toLocaleString(undefined, {
+        dateStyle: "short",
+        timeStyle: "medium",
+        timeZoneName: "short"
+      });
+    } else {
+      display.textContent = "Soon";
+    }
   </script>
 </body>
 </html>
