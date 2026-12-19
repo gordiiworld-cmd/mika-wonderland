@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Quest Login - NEWSTORY</title>
+  <style>
+    body { font-family: sans-serif; background: #111; color: #fff; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .box { background: #1e1e1e; padding: 30px; border-radius: 10px; width: 320px; text-align: center; }
+    input { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; border-radius: 5px; border: none; }
+    button { width: 100%; padding: 10px; margin-top: 10px; background: #e63946; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    button.secondary { background: #333; }
+    #msg { color: #ff6b6b; font-size: 14px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Enter Your Quest</h2>
+    <p style="font-size: 13px; color: #aaa;">Use the exact email you used at checkout.</p>
+    <input type="email" id="email" placeholder="Email Address" required>
+    <input type="password" id="password" placeholder="Password (min 6 chars)" required>
+    <button id="login-btn">Sign In</button>
+    <button id="signup-btn" class="secondary">First Time? Set Password</button>
+    <p id="msg"></p>
+  </div>
+
+  <script type="module">
+    import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { auth, db } from "/shared/firebase-config.js";
+
+    const msg = document.getElementById("msg");
+
+    async function routeUser(user) {
+      const params = new URLSearchParams(window.location.search);
+      const redirect = params.get("redirect");
+      if (redirect) {
+        window.location.href = redirect;
+        return;
+      }
+
+      const snap = await getDoc(doc(db, "paid_users", user.email.toLowerCase()));
+      if (!snap.exists()) {
+        msg.textContent = "No purchase found for this email yet!";
+        return;
+      }
+
+      const data = snap.data();
+      if (data.Mr_Hush) window.location.href = "/Mr_Hush/intro/index.html";
+      else if (data.wonderland) window.location.href = "/wonderland/intro/index.html";
+      else msg.textContent = "No active quest assigned to this account.";
+    }
+
+    document.getElementById("login-btn").addEventListener("click", async () => {
+      try {
+        const res = await signInWithEmailAndPassword(auth, document.getElementById("email").value.trim(), document.getElementById("password").value);
+        await routeUser(res.user);
+      } catch (e) { msg.textContent = e.message; }
+    });
+
+    document.getElementById("signup-btn").addEventListener("click", async () => {
+      try {
+        const res = await createUserWithEmailAndPassword(auth, document.getElementById("email").value.trim(), document.getElementById("password").value);
+        await routeUser(res.user);
+      } catch (e) { msg.textContent = e.message; }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Quest Not Started Yet</title>
+  <style>
+    body { font-family: sans-serif; background: #111; color: #fff; display: flex; justify-content: center; align-items: center; height: 100vh; text-align: center; }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>Patience, Traveler...</h1>
+    <p>Your 3-day quest window is scheduled to unlock on:</p>
+    <h2 id="unlock-date" style="color: #4cc9f0;">Loading...</h2>
+    <p>Come back then to begin!</p>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const startStr = params.get("start");
+    document.getElementById("unlock-date").textContent = startStr 
+      ? new Date(startStr).toLocaleString() 
+      : "Your scheduled date";
+  </script>
+</body>
+</html>
