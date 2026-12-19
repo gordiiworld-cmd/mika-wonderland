@@ -37,15 +37,19 @@ app.post("/stripe-webhook", express.raw({ type: "application/json" }), async (re
   if (event.type === "checkout.session.completed") {
     const session = event.data.object;
     const email = session.customer_details.email.toLowerCase();
+    // Safely parse any date format the customer enters (falls back to today if invalid/blank)
+    const rawDate = session.custom_fields?.[0]?.text?.value?.trim();
+    const tempDate = rawDate ? new Date(rawDate) : new Date();
+    const validDate = !isNaN(tempDate.getTime()) ? tempDate : new Date();
 
-    // Grab the YYYY-MM-DD custom field (defaults to right now if blank/invalid)
-    const rawDate = session.custom_fields?.[0]?.text?.value;
-    const parsedDate = rawDate && !isNaN(Date.parse(rawDate))
-      ? new Date(`${rawDate}T00:00:00Z`)
-      : new Date();
+    const startsAt = new Date(Date.UTC(
+      validDate.getUTCFullYear(),
+      validDate.getUTCMonth(),
+      validDate.getUTCDate()
+    )).toISOString();
 
-    const startsAt = parsedDate.toISOString();
-    const expiresAt = new Date(parsedDate.getTime() + 3 * 24 * 60 * 60 * 1000).toISOString();
+    const expiresAt = new Date(Date.parse(startsAt) + 3 * 24 * 60 * 60 * 1000).toISOString();
+
 
     try {
       // 1. Save 3-day access to Firestore
