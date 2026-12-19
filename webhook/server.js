@@ -75,7 +75,7 @@ app.post("/stripe-webhook", express.raw({ type: "application/json" }), async (re
           Starts: ${startsAt}<br>
           Expires: ${expiresAt}</p>
           <p><strong>How to Enter:</strong><br>
-          1. Click here when your start date arrives: <a href="https://uplinkservers.com">Enter Mr. Hush</a><br>
+          1. Click here when your start date arrives: <a href="https://newstory.uplinkservers.com/Mr_Hush/intro/index.html">Enter Mr. Hush</a><br>
           2. Sign in (or click "First Time? Set Password") using this exact email: <strong>${email}</strong></p>
         `,
       });
