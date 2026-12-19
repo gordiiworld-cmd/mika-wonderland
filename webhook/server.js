@@ -5,15 +5,14 @@ const { initializeApp, cert } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
 const nodemailer = require("nodemailer");
 
-// Load your Firebase Admin key stored safely on the container
+// Load Firebase Admin service account stored outside Git
 const serviceAccount = require("/etc/newstory-secrets/firebase-admin.json");
 initializeApp({ credential: cert(serviceAccount) });
 const db = getFirestore();
 
-
 const app = express();
 
-// Configure Gmail SMTP using your 16-character Google App Password
+// Configure Gmail SMTP using Google App Password
 const mailer = nodemailer.createTransport({
   service: "gmail",
   auth: {
@@ -34,37 +33,48 @@ app.post("/stripe-webhook", express.raw({ type: "application/json" }), async (re
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
-   if (event.type === "checkout.session.completed") {
+  if (event.type === "checkout.session.completed") {
     const session = event.data.object;
     const email = session.customer_details.email.toLowerCase();
 
-    // ⬇️ REPLACE EVERYTHING FROM HERE DOWN TO `try {` WITH THE NEW BLOCK ⬇️
-    const fields = session.custom_fields || [];
-    const dateField = fields.find(f => f.label?.custom?.toLowerCase().includes("date"))?.text?.value?.trim();
-    const tzField = fields.find(f => f.label?.custom?.toLowerCase().includes("time zone"))?.dropdown?.value || "";
-
-const offsetMatch = tzField.match(/UTC([+-]\d{2}:\d{2})/i) || tzField.match(/utc([+-]?)(\d{2})(\d{2})/i);
-    let offset = "Z";
-    if (offsetMatch) {
-      if (offsetMatch.length === 2) {
-        offset = offsetMatch[1];
-      } else {
-        const sign = offsetMatch[1] || "-";
-        offset = `${sign}${offsetMatch[2]}:${offsetMatch[3]}`;
-      }
-    }
-    const tempDate = dateField ? new Date(dateField) : new Date();
-    const validDate = !isNaN(tempDate.getTime()) ? tempDate : new Date();
-    const yyyy = validDate.getUTCFullYear();
-    const mm = String(validDate.getUTCMonth() + 1).padStart(2, "0");
-    const dd = String(validDate.getUTCDate()).padStart(2, "0");
-
-    const startLocal = new Date(`${yyyy}-${mm}-${dd}T00:00:00${offset}`);
-    const startsAt = startLocal.toISOString();
-    const expiresAt = new Date(startLocal.getTime() + 3 * 24 * 60 * 60 * 1000).toISOString();
-
     try {
-      // 1. Save 3-day access to Firestore
+      // 1. Idempotency check: prevent duplicate Stripe retries from resetting progress or resending emails
+      const eventRef = db.collection("processed_stripe_events").doc(event.id);
+      const existingEvent = await eventRef.get();
+      if (existingEvent.exists) {
+        console.log(`Duplicate Stripe event ${event.id} ignored.`);
+        return res.json({ received: true });
+      }
+
+      // 2. Grab both custom fields by label (order-independent)
+      const fields = session.custom_fields || [];
+      const dateField = fields.find(f => f.label?.custom?.toLowerCase().includes("date"))?.text?.value?.trim();
+      const tzField = fields.find(f => f.label?.custom?.toLowerCase().includes("time zone"))?.dropdown?.value || "";
+
+      // 3. Extract UTC offset from either "UTC-05:00" or Stripe's slugified "utc0500" / "utc+0100"
+      const offsetMatch = tzField.match(/UTC([+-]\d{2}:\d{2})/i) || tzField.match(/utc([+-]?)(\d{2})(\d{2})/i);
+      let offset = "Z";
+      if (offsetMatch) {
+        if (offsetMatch.length === 2) {
+          offset = offsetMatch[1];
+        } else {
+          const sign = offsetMatch[1] || "-";
+          offset = `${sign}${offsetMatch[2]}:${offsetMatch[3]}`;
+        }
+      }
+
+      // 4. Parse customer's chosen start date at 00:00:00 in their selected time zone
+      const tempDate = dateField ? new Date(dateField) : new Date();
+      const validDate = !isNaN(tempDate.getTime()) ? tempDate : new Date();
+      const yyyy = validDate.getUTCFullYear();
+      const mm = String(validDate.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(validDate.getUTCDate()).padStart(2, "0");
+
+      const startLocal = new Date(`${yyyy}-${mm}-${dd}T00:00:00${offset}`);
+      const startsAt = startLocal.toISOString();
+      const expiresAt = new Date(startLocal.getTime() + 3 * 24 * 60 * 60 * 1000).toISOString();
+
+      // 5. Save 3-day access to Firestore
       await db.collection("paid_users").doc(email).set(
         {
           Mr_Hush: {
@@ -76,7 +86,7 @@ const offsetMatch = tzField.match(/UTC([+-]\d{2}:\d{2})/i) || tzField.match(/utc
         { merge: true }
       );
 
-      // 2. Send confirmation email with link
+      // 6. Send welcome email with full quest URL
       await mailer.sendMail({
         from: `"NEWSTORY Quests" <${process.env.GMAIL_USER}>`,
         to: email,
@@ -88,11 +98,17 @@ const offsetMatch = tzField.match(/UTC([+-]\d{2}:\d{2})/i) || tzField.match(/utc
           Expires: ${expiresAt}</p>
           <p><strong>How to Enter:</strong><br>
           1. Click here when your start date arrives: <a href="https://newstory.uplinkservers.com/Mr_Hush/intro/index.html">Enter Mr. Hush</a><br>
-          2. Sign in (or click "First Time? Set Password") using this exact email: <strong>${email}</strong></p>
+          2. Create your password (if it's your first time) or sign in using this exact email: <strong>${email}</strong></p>
         `,
       });
 
-      console.log(`Success: Unlocked Mr_Hush and emailed ${email}`);
+      // 7. Record event ID so retries are safely skipped
+      await eventRef.set({
+        email,
+        processedAt: new Date().toISOString(),
+      });
+
+      console.log(`Success: Unlocked Mr_Hush and emailed ${email} (Event: ${event.id})`);
     } catch (err) {
       console.error("Error processing order:", err);
       return res.status(500).send("Internal Server Error");
