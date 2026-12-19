@@ -11,7 +11,7 @@ const config = {
   video: "assets/Video_round1.mov",
   audio: "assets/task.mp3",
   answer: "STEPS",
-  nextUrl: "",
+  nextUrl: "/Mr_Hush/round2/index.html",
   success: "Great job! You cracked the code!",
   error: "Oops! Try again!",
   reset: "RESET",
@@ -93,7 +93,7 @@ $("reset").onclick = () => {
   $("feedback").textContent = "";
   render();
 };
-$("answer").onsubmit = (e) => {
+$("answer").onsubmit = async (e) => {
   e.preventDefault();
   if (selected.length !== slots.length) return;
   const ok =
@@ -105,11 +105,17 @@ $("answer").onsubmit = (e) => {
     ) &&
     gifts[selected.at(-1)][2] === "key";
   $("feedback").textContent = ok ? config.success : config.error;
-  if (ok && config.nextUrl) location.href = config.nextUrl;
+  if (ok && config.nextUrl) {
+    if (window.finishRound) {
+      await window.finishRound(2, config.nextUrl);
+    } else {
+      location.href = config.nextUrl;
+    }
+  }
 };
 render();
 const audio = new Audio(config.audio);
-$("listen").onclick = () => {
+document.querySelector(".listen").onclick = () => {
   if (!audio.paused) {
     audio.pause();
     return;

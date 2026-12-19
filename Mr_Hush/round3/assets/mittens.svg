@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <path id="mitten" d="M-103 166 L-103 131 C-140 103 -164 65 -180 20 L-204 -46 C-216 -81 -201 -110 -171 -117 C-145 -123 -124 -110 -110 -83 L-83 -30 L-83 -170 C-83 -237 -39 -281 23 -281 C85 -281 130 -235 130 -170 L130 15 C130 66 113 104 89 131 L89 166 Q89 185 70 185 L-84 185 Q-103 185 -103 166 Z"/>
+    <rect id="cuff" x="-110" y="153" width="207" height="83" rx="21"/>
+  </defs>
+  <g fill="#C0E9D9">
+    <g transform="translate(280 520) rotate(-19)"><use href="#mitten" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#mitten"/><use href="#cuff" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#cuff"/></g>
+    <g transform="translate(744 520) rotate(19) scale(-1 1)"><use href="#mitten" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#mitten"/><use href="#cuff" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#cuff"/></g>
+  </g>
+</svg>
