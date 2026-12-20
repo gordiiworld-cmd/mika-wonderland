@@ -41,6 +41,22 @@ function createApp(services) {
   return app;
 }
 
+// Keep parent-only files outside the site, including the public Git checkout.
+function readPurchaseFiles(directory) {
+  if (!fs.existsSync(path.join(directory, "PARENT GUIDE.pdf"))) {
+    console.warn("Parent Guide unavailable, sending the pass without attachments");
+    return [];
+  }
+  const names = ["PARENT GUIDE.pdf", "PRINTABLE.pdf"];
+  return names.flatMap((filename, index) => {
+    const file = path.join(directory, filename);
+    if (index === 1 && !fs.existsSync(file)) return [];
+    const content = fs.readFileSync(file);
+    if (content.subarray(0, 5).toString() !== "%PDF-") throw Error("Invalid quest PDF");
+    return [{ filename, content, contentType: "application/pdf" }];
+  });
+}
+
 function production() {
   require("dotenv").config({ path: "/etc/newstory-secrets/.env", quiet: true });
   const { initializeApp, cert } = require("firebase-admin/app");
@@ -61,6 +77,7 @@ function production() {
   });
   return {
     db: getFirestore(), auth: getAuth(),
+    purchaseFiles: readPurchaseFiles("/var/www/newstory-webhook/parent-files"),
     verify: (body, signature) => stripe.webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET),
     send: (email, message) => mailer.sendMail({
       from: { name: "NEW STORY Quests", address: process.env.GMAIL_USER },
@@ -72,4 +89,4 @@ function production() {
 if (require.main === module || process.env.pm_id !== undefined) {
   createApp(production()).listen(Number(process.env.NEWSTORY_PORT || 3000), "127.0.0.1");
 }
-module.exports = { createApp };
+module.exports = { createApp, readPurchaseFiles };

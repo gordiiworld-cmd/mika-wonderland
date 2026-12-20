@@ -1,6 +1,6 @@
 const { parseDay, todayIn } = require("./dates.js");
 const { randomUUID } = require("node:crypto");
-const { questEmail } = require("./email.js");
+const { purchaseEmail } = require("./email.js");
 const paymentLink = "plink_1UmkK0DDr2tVZ3WWDYNAqiIN";
 // Stripe slugs discard the sign, and the displayed winter offsets change in summer.
 const zones = new Map([
@@ -52,7 +52,7 @@ function orderFrom(session, paidAt) {
   };
 }
 
-async function fulfill(event, { db, send }) {
+async function fulfill(event, { db, send, purchaseFiles }) {
   if (!["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) return;
   const session = event.data.object;
   if (session.mode !== "payment" || session.payment_link !== paymentLink ||
@@ -85,7 +85,7 @@ async function fulfill(event, { db, send }) {
   if (!delivery) return;
   let mailed = false;
   try {
-    await send(delivery.email, questEmail("purchase", delivery));
+    await send(delivery.email, purchaseEmail(delivery, purchaseFiles));
     mailed = true;
   } finally {
     await db.runTransaction(async tx => {

@@ -72,4 +72,16 @@ ${rows.map(([label,value])=>`<tr><td width="58" valign="top" style="font-size:14
 </td></tr></table></body></html>`;
   return { subject: copy.subject, html, text };
 }
-module.exports = { questEmail };
+
+function purchaseEmail(order, attachments = []) {
+  const message = questEmail("purchase", order);
+  if (!attachments.length) return message;
+  const note = attachments.length === 1
+    ? "For parents only: Open the attached Parent Guide before you play. It contains the puzzle answer."
+    : "For parents only: Open the attached Parent Guide and printable kit before you play. The guide contains the puzzle answer.";
+  message.text += "\n\n" + note;
+  message.html = message.html.replace("</h1>", "</h1>" +
+    '<p style="font-size:16px;line-height:1.5;background:#f1ebe3;padding:14px;border-radius:12px">' + note + '</p>');
+  return { ...message, attachments };
+}
+module.exports = { questEmail, purchaseEmail };

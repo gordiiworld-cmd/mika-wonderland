@@ -185,22 +185,6 @@ footer {
     0 8px 20px #dcdf5a66;
 }
 
-.round-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 1rem;
-  margin-top: 18px;
-}
-
-.round-links a {
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 15px;
-  padding: 14px 4px;
-  text-underline-offset: 4px;
-}
-
 /* Desktop spacing */
 @media (min-width: 900px) {
   h1,

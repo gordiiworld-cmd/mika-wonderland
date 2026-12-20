@@ -6,42 +6,17 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com https://apis.google.com https://www.gstatic.com https://newstory-quest.firebaseapp.com; frame-src https://newstory-quest.firebaseapp.com" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>NEW STORY — Mr. Hush</title>
-    <link rel="stylesheet" href="style.css" />
+    <title>NEW STORY — Mr. Hush · Christmas Finale</title>
+    <link rel="stylesheet" href="style.css?v=finale" />
   </head>
-    <body>
+  <body>
     <div id="round-content" style="display: none;">
-      <main>
-        <header>NEW STORY ✦</header>
-        <div class="round" id="round"></div>
-        <h1><span id="title1"></span><br /><mark id="title2"></mark></h1>
-        <section>
-          <h2><b>01</b><span id="watch"></span></h2>
-          <video
-            id="story"
-            controls
-            playsinline
-            preload="none"
-            poster=""
-          ></video>
-        </section>
-        <section>
-          <h2><b>02</b><span id="task"></span></h2>
-          <p id="instruction"></p>
-          <button class="listen">◖)) Listen to the Task</button>
-          <div id="grid" class="grid"></div>
-          <form id="answer">
-            <div id="slots" class="slots"></div>
-            <button class="unlock" type="submit">UNLOCK</button
-            ><button type="button" id="reset" class="reset"></button>
-            <p id="feedback" role="status"></p>
-          </form>
-        </section>
-        <footer id="footer"></footer>
+      <main aria-label="Christmas finale">
+        <video id="story" controls playsinline preload="none"
+          aria-label="Mr. Hush Christmas greeting"
+          data-poster="assets/poster.jpg" data-src="assets/Video_round3.mp4"></video>
       </main>
     </div>
-
     <script type="module" src="/shared/round.js" data-round="3"></script>
   </body>
-
 </html>

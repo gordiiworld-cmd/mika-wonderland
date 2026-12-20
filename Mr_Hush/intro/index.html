@@ -13,7 +13,7 @@
       href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=round-links" />
+    <link rel="stylesheet" href="style.css?v=intro-video" />
     <script type="module" src="script.js"></script>
   </head>
   <body>
@@ -45,13 +45,9 @@
         </div>
       </section>
 
-      <button class="unlock" type="submit" id="go">LET'S PLAY!</button>
+      <button class="unlock" type="button" id="go" disabled aria-describedby="watch-hint">LET'S PLAY!</button>
+      <div id="watch-hint" role="status" style="text-align:center;margin-top:16px">Watch the intro to start playing.</div>
 
-      <nav class="round-links" aria-label="Choose a round">
-        <a href="/Mr_Hush/round1/index.html">Round 1</a>
-        <a href="/Mr_Hush/round2/index.html">Round 2</a>
-        <a href="/Mr_Hush/round3/index.html">Round 3</a>
-      </nav>
       <footer id="footer"></footer>
     </main>
   </div>
