@@ -22,8 +22,10 @@ function createApp(services) {
     try {
       await fulfill(event, services);
       res.json({ received: true });
-    } catch {
-      console.error("Order needs retry or review", event.id);
+    } catch (error) {
+      const messages = ["Invalid buyer", "Unknown checkout time zone", "Invalid checkout date", "Delivery pending"];
+      const reason = messages.includes(error.message) ? error.message : (error.code || "fulfillment");
+      console.error("Order needs retry or review", event.id, reason);
       res.sendStatus(500);
     }
   });

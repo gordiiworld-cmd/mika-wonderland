@@ -1,0 +1,28 @@
+.site-header .back { font-size: 14px; font-weight: 700; }
+.portal-stage { padding: 30px 12px; }
+.portal-card { padding: 28px; }
+.portal-sub { margin-bottom: 16px; }
+.month-nav, .week, .days { display: grid; align-items: center; text-align: center; }
+.month-nav { grid-template-columns: 44px 1fr 44px; border-top: 1px solid #1113; padding-top: 12px; }
+.month-nav h2 { margin: 0; font-size: 20px; letter-spacing: -.6px; }
+.week, .days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.week { padding: 12px 0 6px; font-weight: 700; font-size: 12px; color: #56514d; }
+.days { row-gap: 3px; }
+.portal-card button { padding: 0; border: 0; border-radius: 24px; height: 42px; background: none; font-weight: bold; color: var(--ink); cursor: pointer; }
+.month-nav button { background: white; font-size: 20px; }
+.portal-card button:disabled { cursor: default; opacity: .36; }
+.portal-card button:enabled:hover:not([aria-pressed="true"]) { background: white; }
+.days button.today { box-shadow: inset 0 0 0 1px #111; }
+.days button.in-range { background: var(--pink); }
+.days button[aria-pressed="true"] { background: #111; color: var(--lime); }
+.selection { margin: 14px 0; padding: 12px 10px; display: grid; gap: 4px; border: 1px solid #111; border-radius: 16px; text-align: center; }
+.selection span { margin: 0; }
+#checkout { text-decoration: none; }
+#checkout[aria-disabled="true"] { opacity: .55; cursor: default; pointer-events: none; }
+.note { margin: 12px 0 0; font-size: 13px; line-height: 1.35; color: #514941; }
+@media (max-width: 500px) {
+  .portal-stage { padding: 14px 8px; }
+  .portal-card { padding: 22px 16px; }
+  .days button { height: 40px; }
+  .portal-sub { font-size: 15px; }
+}

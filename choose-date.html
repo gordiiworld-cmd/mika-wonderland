@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
+  <title>Choose your start date — NEW STORY</title>
+  <link rel="stylesheet" href="/shared/portal.css">
+  <link rel="stylesheet" href="/shared/choose-date.css">
+  <script defer src="/shared/choose-date.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">NEW STORY</a>
+    <a class="back" href="/Mr_Hush/mr_hush/index.html">← Mr. Hush</a>
+  </header>
+  <main class="portal-stage">
+    <section class="portal-card" aria-labelledby="heading">
+      <span class="portal-badge pink">MR. HUSH · THREE-DAY PASS</span>
+      <h1 id="heading">Pick your first day.</h1>
+      <p class="portal-sub">Choose when the adventure starts. You’ll select your time zone at checkout.</p>
+      <noscript>Enable JavaScript to select your dates.</noscript>
+      <div class="month-nav">
+        <button type="button" id="prev" aria-label="Previous month">←</button>
+        <h2 id="month" aria-live="polite"></h2>
+        <button type="button" id="next" aria-label="Next month">→</button>
+      </div>
+      <div class="week" aria-hidden="true">
+        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+      </div>
+      <div class="days" role="group" aria-labelledby="month" id="days"></div>
+      <div class="selection" role="status">
+        <span class="time-callout-label">Your three quest days</span>
+        <strong id="range">Choose a day above</strong>
+      </div>
+      <a id="checkout" class="pill-btn lime" aria-disabled="true">Continue to checkout ↗</a>
+      <p class="note">Access runs from midnight to midnight in the time zone you choose. If you start today, access begins after checkout.</p>
+    </section>
+  </main>
+</body>
+</html>
