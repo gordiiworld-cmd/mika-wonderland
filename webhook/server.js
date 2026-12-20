@@ -44,7 +44,7 @@ function createApp(services) {
 // Keep parent-only files outside the site, including the public Git checkout.
 function readPurchaseFiles(directory) {
   if (!fs.existsSync(path.join(directory, "PARENT GUIDE.pdf"))) {
-    console.warn("Parent Guide unavailable, sending the pass without attachments");
+    console.warn("Parent Guide unavailable in the parent library");
     return [];
   }
   const names = ["PARENT GUIDE.pdf", "PRINTABLE.pdf"];

@@ -12,7 +12,7 @@ const password = document.getElementById("password");
 const params = new URLSearchParams(location.search);
 const requested = params.get("redirect") || "";
 // Only return to a known quest page. Never navigate to a supplied origin.
-const destination = /^\/Mr_Hush\/(intro|round[1-3])\/(index\.html)?$/.test(requested)
+const destination = requested === "/parents.html" || /^\/Mr_Hush\/(intro|round[1-3])\/(index\.html)?$/.test(requested)
   ? requested : "/Mr_Hush/intro/index.html";
 const other = document.getElementById(signup ? "login-link" : "setup-link");
 other.href = (signup ? "/login.html" : "/set-password.html") +

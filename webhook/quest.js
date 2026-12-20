@@ -16,7 +16,16 @@ function selectPass(data, now = Date.now()) {
   return { redirect: "/expired.html" };
 }
 
-function registerQuest(app, { db, auth, send }) {
+// Preparing the quest does not grant early access to the game.
+function materialsUntil(data, now = Date.now()) {
+  const passes = Array.isArray(data.Mr_Hush_passes) ? data.Mr_Hush_passes : [];
+  return [...passes, data.Mr_Hush].reduce((latest, pass) => {
+    const end = Date.parse(pass?.expiresAt);
+    return Date.parse(pass?.startsAt) < end && end > now ? Math.max(latest, end) : latest;
+  }, 0);
+}
+
+function registerQuest(app, { db, auth, send, purchaseFiles = [] }) {
   const sessions = new Map();
   const cookie = "__Host-newstory";
   const readCookie = req => req.headers.cookie?.split(/;\s*/).find(s => s.startsWith(cookie + "="))?.slice(cookie.length + 1);
@@ -49,7 +58,21 @@ function registerQuest(app, { db, auth, send }) {
     const email = req.user.email.toLowerCase();
     if (email.includes("/")) return res.sendStatus(400);
     const ref = db.collection("paid_users").doc(email);
-    const grant = selectPass((await ref.get()).data() || {});
+    const data = (await ref.get()).data() || {};
+    if (req.body?.scope === "materials") {
+      const until = materialsUntil(data);
+      if (!until) return res.sendStatus(403);
+      const files = purchaseFiles.map(file => ({
+        id: file.filename === "PARENT GUIDE.pdf" ? "guide" : "printable", file,
+      }));
+      if (req.body.file === undefined) {
+        return res.json({ files: files.map(item => item.id), remaining: until - Date.now() });
+      }
+      const selected = files.find(item => item.id === req.body.file);
+      if (!selected) return res.sendStatus(404);
+      return res.set("X-Content-Type-Options", "nosniff").type("application/pdf").send(selected.file.content);
+    }
+    const grant = selectPass(data);
     if (grant.redirect) return res.json({ redirect: grant.redirect });
     // Opaque media tickets stay in memory. Never send a Firebase token in a URL.
     const old = readCookie(req);

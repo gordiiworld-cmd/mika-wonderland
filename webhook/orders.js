@@ -52,7 +52,7 @@ function orderFrom(session, paidAt) {
   };
 }
 
-async function fulfill(event, { db, send, purchaseFiles }) {
+async function fulfill(event, { db, send }) {
   if (!["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) return;
   const session = event.data.object;
   if (session.mode !== "payment" || session.payment_link !== paymentLink ||
@@ -85,7 +85,7 @@ async function fulfill(event, { db, send, purchaseFiles }) {
   if (!delivery) return;
   let mailed = false;
   try {
-    await send(delivery.email, purchaseEmail(delivery, purchaseFiles));
+    await send(delivery.email, purchaseEmail(delivery));
     mailed = true;
   } finally {
     await db.runTransaction(async tx => {

@@ -17,8 +17,8 @@ function questEmail(type, { email, link, startsAt, expiresAt, timeZone = "UTC" }
     purchase: {
       subject: "Your three-day Mr. Hush pass is ready",
       label: "MR. HUSH  /  YOUR QUEST PASS",
-      title: "Let the surprises begin.",
-      intro: "Your three-day adventure is booked. When it starts, open the quest and sign in with your checkout email.",
+      title: "Congratulations!",
+      intro: "Your Mr. Hush adventure is booked. Sign in with your checkout email to view or download the Parent Guide now. The game opens on your start date. Save your PDFs before your pass ends.",
       button: "Enter Mr. Hush",
       note: "First visit? Choose “Set your quest password” on the sign-in page, then check your inbox to verify your email.",
     },
@@ -41,7 +41,8 @@ function questEmail(type, { email, link, startsAt, expiresAt, timeZone = "UTC" }
   }[type];
   const rows = purchase ? [["Zone", timeZone.split("/").at(-1).replaceAll("_", " ")], ["Starts", formatTime(startsAt, timeZone)], ["Ends", formatTime(expiresAt, timeZone)]] : [];
   rows.push(["Email", email]);
-  const text = [copy.title, copy.intro, rows.map(pair => pair.join(": ")).join("\n"),
+  const guides = "https://newstoryevent.com/parents.html";
+  const text = [copy.title, copy.intro, ...(purchase ? ["Parent Guide & PDFs: " + guides] : []), rows.map(pair => pair.join(": ")).join("\n"),
     `${copy.button}: ${link}`, copy.note, "NEW STORY"].join("\n\n");
   const url = escapeHTML(link);
   const html = `<!doctype html>
@@ -63,6 +64,8 @@ function questEmail(type, { email, link, startsAt, expiresAt, timeZone = "UTC" }
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="table-layout:fixed;border-radius:12px;background:#f6f2ec;padding:8px 12px">
 ${rows.map(([label,value])=>`<tr><td width="58" valign="top" style="font-size:14px;padding:7px 0;font-weight:bold">${label}</td><td style="font-size:14px;line-height:1.4;padding:7px 0;overflow-wrap:anywhere;word-break:break-word">${escapeHTML(value)}</td></tr>`).join("")}
 </table>
+${purchase ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:24px 0 0"><tr><td bgcolor="#ffcffc" style="border:2px solid #111;border-radius:40px;text-align:center">
+<a href="${guides}" style="display:block;padding:14px 24px;color:#111;text-decoration:none;font-size:17px;font-weight:800">Parent Guide &amp; PDFs &nbsp;↗</a></td></tr></table>` : ""}
 <table role="presentation" cellspacing="0" cellpadding="0" style="margin:24px 0"><tr><td bgcolor="#dcdf5a" style="border:2px solid #111;border-radius:40px;text-align:center">
 <a href="${url}" style="display:block;padding:14px 24px;color:#111;text-decoration:none;font-size:17px;font-weight:800">${copy.button} &nbsp;↗</a></td></tr></table>
 <p style="font-size:14px;line-height:1.55;margin:0;color:#45403c">${copy.note}</p>
@@ -73,15 +76,7 @@ ${rows.map(([label,value])=>`<tr><td width="58" valign="top" style="font-size:14
   return { subject: copy.subject, html, text };
 }
 
-function purchaseEmail(order, attachments = []) {
-  const message = questEmail("purchase", order);
-  if (!attachments.length) return message;
-  const note = attachments.length === 1
-    ? "For parents only: Open the attached Parent Guide before you play. It contains the puzzle answer."
-    : "For parents only: Open the attached Parent Guide and printable kit before you play. The guide contains the puzzle answer.";
-  message.text += "\n\n" + note;
-  message.html = message.html.replace("</h1>", "</h1>" +
-    '<p style="font-size:16px;line-height:1.5;background:#f1ebe3;padding:14px;border-radius:12px">' + note + '</p>');
-  return { ...message, attachments };
+function purchaseEmail(order) {
+  return questEmail("purchase", order);
 }
 module.exports = { questEmail, purchaseEmail };
