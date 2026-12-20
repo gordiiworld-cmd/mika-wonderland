@@ -93,7 +93,7 @@ $("reset").onclick = () => {
   $("feedback").textContent = "";
   render();
 };
-$("answer").onsubmit = async (e) => {
+$("answer").onsubmit = (e) => {
   e.preventDefault();
   if (selected.length !== slots.length) return;
   const ok =
@@ -106,7 +106,7 @@ $("answer").onsubmit = async (e) => {
     gifts[selected.at(-1)][2] === "key";
   $("feedback").textContent = ok ? config.success : config.error;
   if (ok) {
-    await window.finishRound();
+    location.assign("/Mr_Hush/round2/index.html");
   }
 };
 render();

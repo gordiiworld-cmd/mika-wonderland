@@ -5,21 +5,15 @@ function active(pass, now) {
   return pass && Date.parse(pass.startsAt) <= now && now < Date.parse(pass.expiresAt);
 }
 
-// All grant decisions use the server clock and the verified Firebase identity.
-function selectPass(data, round, now = Date.now()) {
+// All pages and media share one read-only entitlement for the entire pass.
+function selectPass(data, now = Date.now()) {
   const passes = Array.isArray(data.Mr_Hush_passes) ? data.Mr_Hush_passes : [];
-  const index = passes.findIndex(p => active(p, now));
-  const pass = index < 0 ? data.Mr_Hush : passes[index];
-  if (!active(pass, now)) {
-    const future = [...passes, data.Mr_Hush].map(p => Date.parse(p?.startsAt)).filter(t => t > now);
-    if (future.length) return { redirect: "/waiting.html?start=" + encodeURIComponent(new Date(Math.min(...future)).toISOString()) };
-    return { redirect: "/expired.html" };
-  }
-  const unlocked = pass.unlockedRound || 0;
-  if (round > unlocked) {
-    return { redirect: "/Mr_Hush/" + (unlocked ? "round" + unlocked : "intro") + "/index.html" };
-  }
-  return { index, pass, unlocked };
+  const candidates = [...passes, data.Mr_Hush];
+  const pass = candidates.find(p => active(p, now));
+  if (pass) return { pass };
+  const future = candidates.map(p => Date.parse(p?.startsAt)).filter(t => t > now);
+  if (future.length) return { redirect: "/waiting.html?start=" + encodeURIComponent(new Date(Math.min(...future)).toISOString()) };
+  return { redirect: "/expired.html" };
 }
 
 function registerQuest(app, { db, auth, send }) {
@@ -33,9 +27,8 @@ function registerQuest(app, { db, auth, send }) {
   // Only Nginx's internal auth_request location can reach this listener.
   app.get("/internal-media", (req, res) => {
     const session = sessions.get(readCookie(req));
-    const folder = /^\/Mr_Hush\/(intro|round[1-3])\//.exec(req.get("X-Original-URI") || "")?.[1];
-    const round = folder === "intro" ? 0 : Number(folder?.slice(-1));
-    res.sendStatus(session && session.until > Date.now() && round <= session.unlocked ? 204 : 403);
+    const questPath = /^\/Mr_Hush\/(intro|round[1-3])\//.test(req.get("X-Original-URI") || "");
+    res.sendStatus(questPath && session && session.until > Date.now() ? 204 : 403);
   });
 
   async function identify(req, res, next) {
@@ -53,34 +46,16 @@ function registerQuest(app, { db, auth, send }) {
 
   app.post("/quest-access", identify, async (req, res) => {
     if (!req.user.email_verified) return res.sendStatus(403);
-    const { round, advance } = req.body || {};
-    if (![0,1,2,3].includes(round) || typeof advance !== "boolean" || (advance && round === 3)) {
-      return res.sendStatus(400);
-    }
     const email = req.user.email.toLowerCase();
     if (email.includes("/")) return res.sendStatus(400);
     const ref = db.collection("paid_users").doc(email);
-    const grant = advance ? await db.runTransaction(async tx => {
-      const data = (await tx.get(ref)).data() || {};
-      const result = selectPass(data, round);
-      if (result.redirect || result.unlocked > round) return result;
-      const next = round + 1;
-      if (result.index < 0) {
-        tx.update(ref, { "Mr_Hush.unlockedRound": next });
-      } else {
-        const passes = data.Mr_Hush_passes;
-        passes[result.index] = { ...result.pass, unlockedRound: next };
-        tx.update(ref, { Mr_Hush_passes: passes });
-      }
-      return { ...result, unlocked: next };
-    }) : selectPass((await ref.get()).data() || {}, round);
-
+    const grant = selectPass((await ref.get()).data() || {});
     if (grant.redirect) return res.json({ redirect: grant.redirect });
     // Opaque media tickets stay in memory. Never send a Firebase token in a URL.
     const old = readCookie(req);
     const ticket = sessions.get(old)?.uid === req.user.uid ? old : randomBytes(32).toString("hex");
     const until = Math.min(Date.parse(grant.pass.expiresAt), Date.now() + 3600000);
-    sessions.set(ticket, { uid: req.user.uid, unlocked: grant.unlocked, until });
+    sessions.set(ticket, { uid: req.user.uid, until });
     res.cookie(cookie, ticket, { secure: true, httpOnly: true, sameSite: "strict", path: "/", maxAge: until - Date.now() });
     res.json({ remaining: Math.max(0, Date.parse(grant.pass.expiresAt) - Date.now()) });
   });

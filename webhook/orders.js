@@ -76,7 +76,7 @@ async function fulfill(event, { db, send }) {
     if (!receipt.exists) {
       const passes = (await tx.get(customer)).data()?.Mr_Hush_passes || [];
       if (!passes.some(p => p.id === event.id || p.id === session.id)) {
-        tx.set(customer, { Mr_Hush_passes: [...passes, { id: session.id, startsAt, expiresAt, timeZone, unlockedRound: 0 }] }, { merge: true });
+        tx.set(customer, { Mr_Hush_passes: [...passes, { id: session.id, startsAt, expiresAt, timeZone }] }, { merge: true });
       }
     }
     tx.set(ref, { eventId: event.id, claim, leaseUntil: Date.now() + 120000 }, { merge: true });

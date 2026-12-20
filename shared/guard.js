@@ -2,33 +2,32 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/fi
 import { auth } from "/shared/firebase-config.js";
 const login = "/login.html?redirect=" + encodeURIComponent(location.pathname);
 const content = document.getElementById("round-content");
-let access = null;
+let viewer = null;
 let refreshTimer;
 let revision = 0;
 
 function lock() {
-  access = null;
+  viewer = null;
   clearTimeout(refreshTimer);
   content.style.display = "none";
   content.querySelectorAll("video,audio").forEach(media => media.pause());
 }
 
-async function check(user, round, advance) {
+async function check(user) {
   const response = await fetch("/quest-access", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + await user.getIdToken() },
-    body: JSON.stringify({ round, advance }),
+    headers: { Authorization: "Bearer " + await user.getIdToken() },
   });
   if (!response.ok) throw new Error("Access unavailable");
   return response.json();
 }
 
-export function protectRound(quest, round, ready) {
+export function protectRound(ready) {
   let initialized = false;
   const timeout = setTimeout(() => location.replace(login + "&retry=1"), 20000);
   async function verify(user) {
     const current = ++revision;
-    if (!user?.email || access?.uid !== user.uid) lock();
+    if (!user?.email || viewer !== user.uid) lock();
     if (!user?.email) return location.replace(login);
     try {
       if (!user.emailVerified) {
@@ -37,13 +36,13 @@ export function protectRound(quest, round, ready) {
         if (!user.emailVerified) return location.replace(login + "&verify=1");
         await user.getIdToken(true);
       }
-      const result = await check(user, round, false);
+      const result = await check(user);
       if (current !== revision) return;
       if (result.redirect) {
         lock();
         return location.replace(result.redirect);
       }
-      access = { uid: user.uid, quest, round };
+      viewer = user.uid;
       clearTimeout(refreshTimer);
       refreshTimer = setTimeout(() => verify(auth.currentUser), Math.min(result.remaining + 100, 45 * 60000));
       if (!initialized) {
@@ -68,12 +67,4 @@ export function protectRound(quest, round, ready) {
   onAuthStateChanged(auth, verify);
   window.addEventListener("pagehide", () => { ++revision; lock(); });
   window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
-}
-
-export async function completeRound(quest, next) {
-  const grant = access;
-  if (!grant || grant.quest !== quest || next !== grant.round + 1 ||
-      auth.currentUser?.uid !== grant.uid) throw new Error("Round unavailable");
-  const result = await check(auth.currentUser, grant.round, true);
-  if (result.redirect || access?.uid !== grant.uid) throw new Error("Access changed");
 }
