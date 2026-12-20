@@ -10,33 +10,34 @@
     <body>
     <div id="round-content" style="display: none;">
       <main>
+      <div class="top-bar">
         <header>NEW STORY ✦</header>
-        <div class="round" id="round"></div>
-        <h1><span id="title1"></span><br /><mark id="title2"></mark></h1>
-        <section>
-          <h2><b>01</b><span id="watch"></span></h2>
+        <div class="round" id="round">INTRO</div>
+      </div>
+
+      <section class="hero">
+        <h1>
+          <span id="title1">WELCOME TO </span><br />
+          <mark id="title2">THE WORLD OF SURPRISES</mark>
+        </h1>
+      </section>
+
+      <section class="video-section">
+       
+        <div class="video-wrap">
           <video
             id="story"
             controls
             playsinline
             preload="metadata"
-            poster=""
+            poster="assets/poster.png"
+            src="assets/video_04__follow_my_steps_20-second_continuous_cinematic_one-take_premium_detailed_3d_animated_famil_4968b11e-ce8f-4db3-ad83-56408f0af390 (1).mp4"
           ></video>
-        </section>
-        <section>
-          <h2><b>02</b><span id="task"></span></h2>
-          <p id="instruction"></p>
-          <button class="listen">◖)) Listen to the Task</button>
-          <div id="grid" class="grid"></div>
-          <form id="answer">
-            <div id="slots" class="slots"></div>
-            <button class="unlock" type="submit">UNLOCK</button
-            ><button type="button" id="reset" class="reset"></button>
-            <p id="feedback" role="status"></p>
-          </form>
-        </section>
-        <footer id="footer"></footer>
-      </main>
+        </div>
+      </section>
+
+
+      <footer id="footer"></footer>
     </div>
 
     <script type="module">

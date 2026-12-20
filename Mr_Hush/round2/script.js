@@ -1,6 +1,6 @@
 // Editable content and media paths
 const config = {
-  round: "ROUND 1",
+  round: "ROUND 2",
   title1: "THE SECRET",
   title2: "GIFT CODE",
   watch: "Watch the Story",
