@@ -8,7 +8,7 @@ const config = {
   instruction:
     "Start with the Christmas tree. Connect the gifts by matching the symbols until you reach the key. Tap the gifts in order to collect the letters. Then tap UNLOCK!",
   footer: "New Story · Christmas Surprise · Round 1",
-  video: "assets/Video_round1.mov",
+  video: "assets/Video_round1.mp4",
   audio: "assets/task.mp3",
   answer: "STEPS",
   success: "Great job! You cracked the code!",
