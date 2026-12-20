@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Code Generator</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #eef3f8;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172437;
+    }
+    main {
+      width: min(100%, 450px);
+      padding: 32px;
+      background: white;
+      border: 1px solid #dce4ec;
+      border-radius: 20px;
+      box-shadow: 0 16px 50px #233c5510;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.75rem; letter-spacing: -.04em; }
+    p { margin: 0 0 28px; color: #637387; line-height: 1.5; }
+    label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 8px; }
+    textarea {
+      width: 100%; min-height: 94px; resize: vertical;
+      border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px;
+      font: inherit; color: inherit; background: #fafcfe;
+    }
+    textarea:focus { outline: 3px solid #d5e4ff; border-color: #3472df; }
+    button {
+      width: 100%; border: 0; border-radius: 10px; padding: 13px 16px;
+      font: inherit; font-weight: 600; cursor: pointer;
+      transition: background .15s;
+    }
+    #generate { margin-top: 12px; color: white; background: #2357ca; }
+    #generate:hover { background: #1945a8; }
+    #download { color: #2357ca; background: #eaf0ff; margin-top: 16px; }
+    #download:hover { background: #dce7ff; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    button:focus-visible { outline: 3px solid #8db3ff; outline-offset: 3px; }
+    #status { margin: 10px 0 0; min-height: 1.3em; font-size: .85rem; color: #637387; }
+    #status.error { color: #b42318; }
+    .preview {
+      display: grid; place-items: center; margin-top: 20px; min-height: 260px;
+      background: #f7f9fc; border: 1px dashed #cbd5e1; border-radius: 12px;
+      padding: 16px;
+    }
+    #placeholder { color: #758599; text-align: center; font-size: .9rem; }
+    canvas { width: 100%; max-width: 240px; height: auto; image-rendering: pixelated; }
+    [hidden] { display: none !important; }
+    @media (max-width: 480px) { main { padding: 24px; } }
+  </style>
+  <!-- QR encoder: downloaded only once when the page loads. -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <main>
+    <h1>QR Code Generator</h1>
+    <p>Turn any link or text into a scannable QR code.</p>
+
+    <form id="qr-form">
+      <label for="content">URL or text</label>
+      <textarea id="content" placeholder="https://example.com" required></textarea>
+      <button id="generate" type="submit">Generate QR code</button>
+    </form>
+
+    <p id="status" role="status" aria-live="polite"></p>
+    <div class="preview">
+      <span id="placeholder">Your QR code will appear here.</span>
+      <canvas id="preview" hidden role="img" aria-label="Generated QR code"></canvas>
+    </div>
+
+    <button id="download" type="button" disabled>Download PNG</button>
+    <div id="encoder" hidden></div>
+  </main>
+
+  <script>
+    const form = document.getElementById("qr-form");
+    const input = document.getElementById("content");
+    const preview = document.getElementById("preview");
+    const placeholder = document.getElementById("placeholder");
+    const encoder = document.getElementById("encoder");
+    const download = document.getElementById("download");
+    const status = document.getElementById("status");
+
+    function setStatus(message, error = false) {
+      status.textContent = message;
+      status.classList.toggle("error", error);
+    }
+
+    function resetPreview() {
+      preview.hidden = true;
+      placeholder.hidden = false;
+      download.disabled = true;
+      encoder.replaceChildren();
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const content = input.value.trim();
+      if (!content) {
+        resetPreview();
+        setStatus("Enter a URL or text first.", true);
+        return;
+      }
+
+      resetPreview();
+      if (typeof QRCode === "undefined") {
+        setStatus("The QR library could not load. Check your internet connection and refresh.", true);
+        return;
+      }
+
+      try {
+        // Build a QR symbol locally. The input is not sent to a QR service.
+        const qr = new QRCode(encoder, {
+          text: content,
+          width: 512,
+          height: 512,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+
+        // Draw whole-pixel modules and preserve the required 4-module white border.
+        const model = qr._oQRCode;
+        const modules = model.getModuleCount();
+        const scale = Math.max(1, Math.floor(512 / (modules + 8)));
+        const size = (modules + 8) * scale;
+        preview.width = preview.height = size;
+        const ctx = preview.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = "#000000";
+        for (let row = 0; row < modules; row++) {
+          for (let col = 0; col < modules; col++) {
+            if (model.isDark(row, col)) {
+              ctx.fillRect((col + 4) * scale, (row + 4) * scale, scale, scale);
+            }
+          }
+        }
+
+        placeholder.hidden = true;
+        preview.hidden = false;
+        download.disabled = false;
+        setStatus("QR code ready.");
+      } catch (error) {
+        resetPreview();
+        setStatus("Unable to generate the QR code. Try shorter text.", true);
+      }
+    });
+
+    // Don't allow downloading a stale code if the input has changed.
+    input.addEventListener("input", () => {
+      resetPreview();
+      setStatus("");
+    });
+
+    download.addEventListener("click", () => {
+      if (download.disabled) return;
+      const link = document.createElement("a");
+      link.download = "qr-code.png";
+      link.href = preview.toDataURL("image/png");
+      link.click();
+    });
+  </script>
+</body>
+</html>
