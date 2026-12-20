@@ -2,14 +2,10 @@ const CONFIG = {
   assets: {
     logo: "",
     logoLight: "",
-    heroDesktop: "assets/Hero_desktop.png",
-    heroMobile: "assets/Mobile_hero.PNG",
     videoDesktop: "assets/Video_desktop_hero.mp4",
     videoMobile: "assets/Video_mobile_hero.mp4",
     chooseDesktop: "assets/choose-desktop-final.MP4",
     chooseMobile: "assets/choose-mobile.mp4",
-    wonderland: "assets/wonderland.png",
-    surprises: "assets/Surprises.png",
   },
   routes: {
     story: "#our-story",
@@ -75,21 +71,32 @@ document.querySelectorAll("img[data-asset]").forEach((img) => {
 // Hero image & video controls
 const picture = document.getElementById("hero-picture");
 const poster = document.getElementById("hero-poster");
-const source = document.getElementById("hero-mobile-source");
 const placeholder = document.getElementById("hero-placeholder");
 const video = document.getElementById("hero-video");
 const toggle = document.getElementById("media-toggle");
 const playIcon = document.getElementById("play-icon");
 const pauseIcon = document.getElementById("pause-icon");
 
-if (poster && picture && placeholder && (assets.heroDesktop || assets.heroMobile)) {
-  poster.addEventListener("load", () => {
-    picture.hidden = false;
-    placeholder.hidden = true;
-  });
-  if (assets.heroMobile && source) source.srcset = assets.heroMobile;
-  poster.src = assets.heroDesktop || assets.heroMobile;
+// The browser selects the correct poster before this script runs.
+function posterFallback() {
+  const available = poster.naturalWidth > 0;
+  picture.hidden = !available;
+  placeholder.hidden = available || !video.hidden;
 }
+poster.addEventListener("load", posterFallback);
+poster.addEventListener("error", posterFallback);
+if (poster.complete) posterFallback();
+
+document.querySelectorAll(".world-image img").forEach((img) => {
+  const fallback = img.parentElement.querySelector(".image-placeholder");
+  function update() {
+    img.hidden = !img.naturalWidth;
+    fallback.hidden = !img.hidden;
+  }
+  img.addEventListener("error", update);
+  img.addEventListener("load", update);
+  if (img.complete) update();
+});
 
 function syncToggle() {
   if (!video || !toggle || !playIcon || !pauseIcon) return;
@@ -103,6 +110,16 @@ function syncToggle() {
 }
 
 let currentVideo = "";
+let heroVisible = true;
+let wantsPlayback = !reduced.matches && !navigator.connection?.saveData;
+
+function syncPlayback() {
+  if (heroVisible && !document.hidden && wantsPlayback && currentVideo) {
+    video.play().catch(() => {});
+  } else {
+    video.pause();
+  }
+}
 
 function configureVideo() {
   if (!video || !toggle) return;
@@ -124,8 +141,7 @@ function configureVideo() {
   }
 
   video.src = next;
-  video.load();
-  if (!reduced.matches) video.play().catch(() => {});
+  syncPlayback();
   syncToggle();
 }
 
@@ -146,18 +162,24 @@ if (video && toggle && placeholder) {
   });
 
   toggle.addEventListener("click", () => {
-    if (video.paused) {
-      video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
+    wantsPlayback = video.paused;
+    syncPlayback();
   });
 
   mobile.addEventListener("change", configureVideo);
   reduced.addEventListener("change", () => {
-    if (reduced.matches) video.pause();
+    if (reduced.matches) wantsPlayback = false;
+    syncPlayback();
   });
 
+  document.addEventListener("visibilitychange", syncPlayback);
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+      syncPlayback();
+    });
+    observer.observe(video.parentElement);
+  }
   configureVideo();
   syncToggle();
 }
@@ -171,11 +193,12 @@ if (adventure && chooseVideo) {
   let completed = false;
 
   function playChoose() {
-    if (visible && !reduced.matches && selected && !completed) {
+    if (visible && !document.hidden && !reduced.matches && !navigator.connection?.saveData && selected && !completed) {
+      if (chooseVideo.getAttribute("src") !== selected) chooseVideo.src = selected;
       chooseVideo.play().catch((error) => {
         if (error.name !== "AbortError") console.warn("Choose video:", error);
       });
-    } else if (!visible || reduced.matches) {
+    } else {
       chooseVideo.pause();
     }
   }
@@ -187,12 +210,10 @@ if (adventure && chooseVideo) {
       completed = false;
       chooseVideo.pause();
       adventure.classList.remove("is-playing");
-      if (selected) {
-        chooseVideo.src = selected;
-      } else {
+      if (chooseVideo.hasAttribute("src")) {
         chooseVideo.removeAttribute("src");
+        chooseVideo.load();
       }
-      chooseVideo.load();
     }
     playChoose();
   }
@@ -217,6 +238,7 @@ if (adventure && chooseVideo) {
     visible = true;
   }
 
+  document.addEventListener("visibilitychange", playChoose);
   mobile.addEventListener("change", configureChoose);
   reduced.addEventListener("change", () => {
     if (reduced.matches) {

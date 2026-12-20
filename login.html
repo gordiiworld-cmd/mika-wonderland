@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com https://apis.google.com https://www.gstatic.com https://newstory-quest.firebaseapp.com; frame-src https://newstory-quest.firebaseapp.com" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Enter Your World — NEW STORY</title>
   <link rel="stylesheet" href="/shared/portal.css" />
 </head>
@@ -27,16 +30,17 @@
       <form id="login-form">
         <div class="field-group">
           <label for="email">Checkout Email</label>
-          <input class="portal-input" type="email" id="email" placeholder="you@example.com" required />
+          <input class="portal-input" type="email" autocomplete="username" maxlength="254" id="email" placeholder="you@example.com" required />
         </div>
         <div class="field-group">
           <label for="password">Quest Password</label>
-          <input class="portal-input" type="password" id="password" placeholder="••••••••" required />
+          <input class="portal-input" type="password" autocomplete="current-password" id="password" placeholder="••••••••" required />
         </div>
         <button class="pill-btn primary" type="submit">Enter Quest ↗</button>
       </form>
+      <button type="button" class="portal-action" id="reset-password">Forgot your password?</button>
 
-      <div id="error-msg"></div>
+      <div id="error-msg" role="status" aria-live="polite"></div>
 
       <div class="portal-switch">
         <div>First time unlocking your gift?</div>
@@ -54,33 +58,6 @@
     <div class="copyright">© 2026 NEW STORY. All rights reserved.</div>
   </footer>
 
-  <script type="module">
-    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { auth } from "/shared/firebase-config.js";
-
-    const params = new URLSearchParams(window.location.search);
-    const redirectUrl = params.get("redirect") || "/Mr_Hush/intro/index.html";
-
-    document.getElementById("setup-link").href = `/set-password.html?redirect=${encodeURIComponent(redirectUrl)}`;
-
-    document.getElementById("login-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("email").value.trim().toLowerCase();
-      const password = document.getElementById("password").value;
-      const errorBox = document.getElementById("error-msg");
-      errorBox.textContent = "";
-
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-        window.location.href = redirectUrl;
-      } catch (err) {
-        if (err.code === "auth/invalid-credential" || err.code === "auth/user-not-found" || err.code === "auth/wrong-password") {
-          errorBox.textContent = "Invalid email or password. First time here? Click 'Set your quest password' below.";
-        } else {
-          errorBox.textContent = err.message;
-        }
-      }
-    });
-  </script>
+  <script type="module" src="/shared/portal.js"></script>
 </body>
 </html>

@@ -1,5 +1,3 @@
-@import url('https://googleapis.com');
-
 :root {
   --cream: #f1ebe3;
   --lime: #dcdf5a;
@@ -334,4 +332,18 @@ input:focus-visible {
     align-items: flex-start;
     padding: 22px 20px;
   }
+}
+
+.portal-action {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 14px;
+  margin-top: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.portal-card button:disabled {
+  cursor: wait;
+  opacity: .65;
 }

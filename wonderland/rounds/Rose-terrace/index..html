@@ -2,12 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src 'none'" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta name="theme-color" content="#E06D82" />
     <title>Round 02 — Rose Terrace | Wonderland Dream</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="game.js" defer></script>
+    <script src="../../audio.js" defer></script>
   </head>
   <body class="w-game" data-round="rose-terrace">
     <a class="skip" href="#round-content">Skip to challenge</a>
@@ -29,8 +32,8 @@
             <span>01</span>
             <div>
               <h2>Listen to the story on the Quest Card</h2>
-              <audio id="myAudio" src="Round2.mp3"></audio>
-              <button class="w-button" id="audio" onclick="playAudio()">
+              <audio preload="none" id="myAudio" src="Round2.mp3"></audio>
+              <button class="w-button" id="audio" data-play="myAudio">
                 Listen
               </button>
             </div>
@@ -70,8 +73,8 @@
                 the alphabet. Find the name of the one who will help you move
                 forward, enter it in the boxes, and tap UNLOCK!
               </p>
-              <audio id="myTask" src="Task_R2.mpeg"></audio>
-              <button class="w-button" id="audio" onclick="playTask()">
+              <audio preload="none" id="myTask" src="Task_R2.mpeg"></audio>
+              <button class="w-button" id="audio" data-play="myTask">
                 Listen to the Task
               </button>
             </div>
@@ -112,7 +115,7 @@
             <div class="w-success-spark">🌹</div>
             <h3>Tea Pavillion Unclocked!</h3>
             <p>Grab the Round 3 Quest Card to continue</p>
-            <audio id="End" src="../../assets/videos/end.mpeg"></audio>
+            <audio preload="none" id="End" src="../../assets/videos/end.mpeg"></audio>
             <button type="button" id="reset-round" class="w-reset">
               Reset Round
             </button>

@@ -2,12 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src 'none'" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta name="theme-color" content="#4A5568" />
     <title>Round 05 — Chess Courtyard | Wonderland Dream</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="game.js" defer></script>
+    <script src="../../audio.js" defer></script>
   </head>
   <body class="w-game" data-round="chess-courtyard">
     <a class="skip" href="#round-content">Skip to challenge</a>
@@ -29,8 +32,8 @@
             <span>01</span>
             <div>
               <h2>Listen to the story on the Quest Card</h2>
-              <audio id="myAudio" src="ROUND_5QR.mpeg"></audio>
-              <button class="w-button" id="audio" onclick="playAudio()">
+              <audio preload="none" id="myAudio" src="ROUND_5QR.mpeg"></audio>
+              <button class="w-button" id="audio" data-play="myAudio">
                 Listen
               </button>
             </div>
@@ -73,8 +76,8 @@
                 order of the moves, enter the secret word in the boxes and tap
                 UNLOCK!
               </p>
-              <audio id="myTask" src="Task_R5.mpeg"></audio>
-              <button class="w-button" id="audio" onclick="playTask()">
+              <audio preload="none" id="myTask" src="Task_R5.mpeg"></audio>
+              <button class="w-button" id="audio" data-play="myTask">
                 Listen to the Task
               </button>
             </div>
@@ -150,7 +153,7 @@
             <div class="w-success-spark">♟️</div>
             <h3>Royal Garden Unlocked</h3>
             <p>Grab the Round 6 Quest Card to continue</p>
-            <audio id="End" src="../../assets/videos/end.mpeg"></audio>
+            <audio preload="none" id="End" src="../../assets/videos/end.mpeg"></audio>
 
             <button type="button" id="reset-round" class="w-reset">
               Reset Round

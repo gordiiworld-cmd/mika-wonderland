@@ -1,120 +1,79 @@
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-import { auth, db } from "/shared/firebase-config.js";
+import { auth } from "/shared/firebase-config.js";
+const login = "/login.html?redirect=" + encodeURIComponent(location.pathname);
+const content = document.getElementById("round-content");
+let access = null;
+let refreshTimer;
+let revision = 0;
 
-let activeUserEmail = null;
-let activeQuestName = null;
-let activePassIndex = -1;
-
-export function protectRound(questName, requiredRound) {
-  const currentPath = encodeURIComponent(window.location.pathname + window.location.search);
-
-  // Safety net: never leave a customer stuck on a blank white screen if Firebase hangs
-  const failSafeTimer = setTimeout(async () => {
-    try { await signOut(auth); } catch (_) {}
-    window.location.href = `/login.html?redirect=${currentPath}`;
-  }, 8000);
-
-  onAuthStateChanged(auth, async (user) => {
-    try {
-      if (!user || !user.email) {
-        clearTimeout(failSafeTimer);
-        window.location.href = `/login.html?redirect=${currentPath}`;
-        return;
-      }
-
-      const email = user.email.toLowerCase();
-      const userRef = doc(db, "paid_users", email);
-      const snap = await getDoc(userRef);
-
-      if (!snap.exists()) {
-        clearTimeout(failSafeTimer);
-        window.location.href = "/expired.html";
-        return;
-      }
-
-      const data = snap.data();
-      const passesKey = `${questName}_passes`;
-
-      const passes = Array.isArray(data[passesKey]) ? [...data[passesKey]] : [];
-      if (data[questName]) {
-        passes.push({ ...data[questName], _isLegacy: true });
-      }
-
-      if (passes.length === 0) {
-        clearTimeout(failSafeTimer);
-        window.location.href = "/expired.html";
-        return;
-      }
-
-      const now = Date.now();
-
-      // 1. Check if ANY pass is currently active right now
-      const activeIdx = passes.findIndex((p) => {
-        const start = Date.parse(p.startsAt);
-        const end = Date.parse(p.expiresAt);
-        return now >= start && now <= end;
-      });
-
-      if (activeIdx !== -1) {
-        const currentPass = passes[activeIdx];
-        const unlocked = currentPass.unlockedRound || 0;
-
-        if (requiredRound > unlocked) {
-          clearTimeout(failSafeTimer);
-          const targetFolder = unlocked === 0 ? "intro" : `round${unlocked}`;
-          window.location.href = `/${questName}/${targetFolder}/index.html`;
-          return;
-        }
-
-        activeUserEmail = email;
-        activeQuestName = questName;
-        activePassIndex = currentPass._isLegacy ? -1 : activeIdx;
-
-        clearTimeout(failSafeTimer);
-        const content = document.getElementById("round-content");
-        if (content) content.style.display = "block";
-        return;
-      }
-
-      // 2. Check for soonest upcoming pass
-      const upcomingPasses = passes
-        .filter((p) => now < Date.parse(p.startsAt))
-        .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
-
-      clearTimeout(failSafeTimer);
-      if (upcomingPasses.length > 0) {
-        window.location.href = `/waiting.html?start=${encodeURIComponent(upcomingPasses[0].startsAt)}`;
-        return;
-      }
-
-      // 3. All passes expired
-      window.location.href = "/expired.html";
-    } catch (err) {
-      console.error("Guard verification error:", err);
-      clearTimeout(failSafeTimer);
-      try { await signOut(auth); } catch (_) {}
-      window.location.href = `/login.html?redirect=${currentPath}`;
-    }
-  });
+function lock() {
+  access = null;
+  clearTimeout(refreshTimer);
+  content.style.display = "none";
+  content.querySelectorAll("video,audio").forEach(media => media.pause());
 }
 
-export async function completeRound(questName, nextRoundNumber) {
-  if (!activeUserEmail) return;
-  const userRef = doc(db, "paid_users", activeUserEmail);
+async function check(user, round, advance) {
+  const response = await fetch("/quest-access", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + await user.getIdToken() },
+    body: JSON.stringify({ round, advance }),
+  });
+  if (!response.ok) throw new Error("Access unavailable");
+  return response.json();
+}
 
-  if (activePassIndex === -1) {
-    await updateDoc(userRef, {
-      [`${questName}.unlockedRound`]: nextRoundNumber,
-    });
-  } else {
-    const snap = await getDoc(userRef);
-    if (!snap.exists()) return;
-    const passesKey = `${questName}_passes`;
-    const passes = snap.data()[passesKey] || [];
-    if (passes[activePassIndex] && (passes[activePassIndex].unlockedRound || 0) < nextRoundNumber) {
-      passes[activePassIndex].unlockedRound = nextRoundNumber;
-      await updateDoc(userRef, { [passesKey]: passes });
+export function protectRound(quest, round, ready) {
+  let initialized = false;
+  const timeout = setTimeout(() => location.replace(login + "&retry=1"), 20000);
+  async function verify(user) {
+    const current = ++revision;
+    if (!user?.email || access?.uid !== user.uid) lock();
+    if (!user?.email) return location.replace(login);
+    try {
+      if (!user.emailVerified) {
+        await user.reload();
+        if (current !== revision) return;
+        if (!user.emailVerified) return location.replace(login + "&verify=1");
+        await user.getIdToken(true);
+      }
+      const result = await check(user, round, false);
+      if (current !== revision) return;
+      if (result.redirect) {
+        lock();
+        return location.replace(result.redirect);
+      }
+      access = { uid: user.uid, quest, round };
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => verify(auth.currentUser), Math.min(result.remaining + 100, 45 * 60000));
+      if (!initialized) {
+        initialized = true;
+        // The secure media cookie is set before fetching any protected resource.
+        for (const video of content.querySelectorAll("video[data-src]")) {
+          video.poster = video.dataset.poster;
+          video.src = video.dataset.src;
+        }
+        ready?.();
+      }
+      content.style.display = "block";
+    } catch {
+      if (current === revision) {
+        lock();
+        location.replace(login + "&retry=1");
+      }
+    } finally {
+      if (current === revision) clearTimeout(timeout);
     }
   }
+  onAuthStateChanged(auth, verify);
+  window.addEventListener("pagehide", () => { ++revision; lock(); });
+  window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+}
+
+export async function completeRound(quest, next) {
+  const grant = access;
+  if (!grant || grant.quest !== quest || next !== grant.round + 1 ||
+      auth.currentUser?.uid !== grant.uid) throw new Error("Round unavailable");
+  const result = await check(auth.currentUser, grant.round, true);
+  if (result.redirect || access?.uid !== grant.uid) throw new Error("Access changed");
 }

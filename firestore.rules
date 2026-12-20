@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Purchases, progress and email limits are private. Only the verified
+    // server API uses the Admin SDK. Browsers receive no Firestore access.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

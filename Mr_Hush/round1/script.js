@@ -11,7 +11,6 @@ const config = {
   video: "assets/Video_round1.mov",
   audio: "assets/task.mp3",
   answer: "STEPS",
-  nextUrl: "/Mr_Hush/round2/index.html",
   success: "Great job! You cracked the code!",
   error: "Oops! Try again!",
   reset: "RESET",
@@ -38,6 +37,7 @@ for (const k of [
   "footer",
 ])
   $(k).textContent = config[k];
+$("story").poster = "assets/poster.jpg";
 $("story").src = config.video;
 const png = new Set(["heart", "star", "gear", "key"]);
 const icon = (n) => {
@@ -105,16 +105,14 @@ $("answer").onsubmit = async (e) => {
     ) &&
     gifts[selected.at(-1)][2] === "key";
   $("feedback").textContent = ok ? config.success : config.error;
-  if (ok && config.nextUrl) {
-    if (window.finishRound) {
-      await window.finishRound(2, config.nextUrl);
-    } else {
-      location.href = config.nextUrl;
-    }
+  if (ok) {
+    await window.finishRound();
   }
 };
 render();
-const audio = new Audio(config.audio);
+const audio = new Audio();
+audio.preload = "none";
+audio.src = config.audio;
 document.querySelector(".listen").onclick = () => {
   if (!audio.paused) {
     audio.pause();

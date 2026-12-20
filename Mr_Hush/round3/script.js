@@ -1,17 +1,16 @@
 // Editable content and media paths
 const config = {
-  round: "ROUND 1",
+  round: "ROUND 3",
   title1: "THE SECRET",
   title2: "GIFT CODE",
   watch: "Watch the Story",
   task: "Crack the Gift Code!",
   instruction:
     "Start with the Christmas tree. Connect the gifts by matching the symbols until you reach the key. Tap the gifts in order to collect the letters. Then tap UNLOCK!",
-  footer: "New Story · Christmas Surprise · Round 1",
+  footer: "New Story · Christmas Surprise · Round 3",
   video: "assets/Video_round1.mov",
   audio: "assets/task.mp3",
   answer: "STEPS",
-  nextUrl: "/Mr_Hush/round2/index.html",
   success: "Great job! You cracked the code!",
   error: "Oops! Try again!",
   reset: "RESET",
@@ -38,6 +37,7 @@ for (const k of [
   "footer",
 ])
   $(k).textContent = config[k];
+$("story").poster = "assets/poster.jpg";
 $("story").src = config.video;
 const png = new Set(["heart", "star", "gear", "key"]);
 const icon = (n) => {
@@ -105,16 +105,12 @@ $("answer").onsubmit = async (e) => {
     ) &&
     gifts[selected.at(-1)][2] === "key";
   $("feedback").textContent = ok ? config.success : config.error;
-  if (ok && config.nextUrl) {
-    if (window.finishRound) {
-      await window.finishRound(2, config.nextUrl);
-    } else {
-      location.href = config.nextUrl;
-    }
-  }
+  if (ok) unlock.disabled = true;
 };
 render();
-const audio = new Audio(config.audio);
+const audio = new Audio();
+audio.preload = "none";
+audio.src = config.audio;
 document.querySelector(".listen").onclick = () => {
   if (!audio.paused) {
     audio.pause();

@@ -2,23 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com https://apis.google.com https://www.gstatic.com https://newstory-quest.firebaseapp.com; frame-src https://newstory-quest.firebaseapp.com" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>NEW STORY — Mr. Hush</title>
     <link rel="stylesheet" href="style.css" />
-    <script defer src="script.js"></script>
   </head>
     <body>
     <div id="round-content" style="display: none;">
       <main>
       <div class="top-bar">
         <header>NEW STORY ✦</header>
-        <div class="round" id="round">INTRO</div>
+        <div class="round" id="round">ROUND 2</div>
       </div>
 
       <section class="hero">
         <h1>
-          <span id="title1">WELCOME TO </span><br />
-          <mark id="title2">THE WORLD OF SURPRISES</mark>
+          <span id="title1">THE SECRET</span><br />
+          <mark id="title2">GIFT CODE</mark>
         </h1>
       </section>
 
@@ -29,27 +31,21 @@
             id="story"
             controls
             playsinline
-            preload="metadata"
-            poster="assets/poster.png"
-            src="assets/video_04__follow_my_steps_20-second_continuous_cinematic_one-take_premium_detailed_3d_animated_famil_4968b11e-ce8f-4db3-ad83-56408f0af390 (1).mp4"
+            preload="none"
+            data-poster="assets/poster.png"
+            data-src="assets/video_04__follow_my_steps_20-second_continuous_cinematic_one-take_premium_detailed_3d_animated_famil_4968b11e-ce8f-4db3-ad83-56408f0af390 (1).mp4"
           ></video>
         </div>
       </section>
 
 
-      <footer id="footer"></footer>
+      <button type="button" class="unlock" id="next-round" style="display:none">ROUND 3 ↗</button>
+      <p role="status" id="feedback"></p>
+      <footer id="footer">New Story · Christmas Surprise · Round 2</footer>
+      </main>
     </div>
 
-    <script type="module">
-      import { protectRound, completeRound } from "/shared/guard.js";
-
-      protectRound("Mr_Hush", 2);
-
-      window.finishRound = async function (nextRound, nextUrl) {
-        await completeRound("Mr_Hush", nextRound);
-        window.location.href = nextUrl;
-      };
-    </script>
+    <script type="module" src="/shared/round.js" data-round="2"></script>
   </body>
 
 </html>
