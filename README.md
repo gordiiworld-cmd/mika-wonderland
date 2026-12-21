@@ -44,7 +44,7 @@ Firebase Authentication verifies the buyer’s identity. The server checks the p
 | `Mr_Hush/mr_hush/` | Product page and links to the demo and booking calendar |
 | `Mr_Hush/demo/` | Standalone public Round 1 preview |
 | `Mr_Hush/intro/` and `Mr_Hush/round1/` through `Mr_Hush/round3/` | Introduction, puzzle, footprint challenge, and finale |
-| `shared/` | Shared styles, calendar, sign-in flow, and parent library |
+| `shared/` | JavaScript for the calendar, sign-in, parent library, and advertising consent |
 | `webhook/` | Purchase processing, access checks, and email templates |
 | `wonderland/` | Wonderland games, media, and audio |
 | `.tests/` | Automated checks for dates, access, and email behavior |
@@ -77,3 +77,9 @@ These checks run locally without live payment credentials or outgoing email. A f
 - Check the purchase email and confirmation page together whenever links change.
 - Keep credentials, customer records, private PDFs, and production configuration out of commits, screenshots, and public issues.
 - Use synthetic orders and test accounts when sharing bug reports. Avoid posting puzzle solutions.
+
+## Editing page styles
+
+Each page has its own stylesheet beside its HTML file. For example, edit `parents.css` for `parents.html`, or `Mr_Hush/round2/style.css` for Round 2. The homepage uses `NEWSTORY/style.css`. Follow the stylesheet link near the top of any HTML file to find its CSS.
+
+The demo and paid Round 1 have separate styles. To change a feature across several pages, such as the consent banner, edit each relevant stylesheet.

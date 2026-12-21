@@ -1,5 +1,5 @@
 (() => {
-  const pixelId = "";
+  const pixelId = "2417571032324090";
   const page = document.currentScript.dataset.page;
   const session = page === "confirmation" ? new URLSearchParams(location.hash.slice(1)).get("session") : null;
   if (session) history.replaceState(null, "", location.pathname + location.search);
