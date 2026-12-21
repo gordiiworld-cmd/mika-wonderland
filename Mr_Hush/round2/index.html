@@ -7,34 +7,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>NEW STORY — Mr. Hush</title>
-    <link rel="stylesheet" href="style.css?v=task" />
+    <link rel="stylesheet" href="style.css?v=footprints" />
   </head>
-    <body>
+  <body>
     <div id="round-content" style="display: none;">
       <main>
-      <div class="top-bar">
-        <header>NEW STORY ✦</header>
-        <div class="round" id="round">ROUND 2</div>
-      </div>
+        <header class="top-bar">
+          <span>NEW STORY ✦</span>
+          <span class="round" id="round">ROUND 2</span>
+        </header>
 
-      <section class="hero">
-        <h1>
-          <span id="title1">FOLLOW MY</span><br />
-          <mark id="title2">STEPS</mark>
-        </h1>
-      </section>
-      <section class="round-task" aria-labelledby="task-heading">
-        <h2 id="task-heading"><b aria-hidden="true">02</b>Your task</h2>
-        <p>Find all my footprints! Each has a letter. Put the letters in the right order to spell a secret word. It will tell you where your gift is hidden. Good luck, little detective!</p>
-        <button class="listen" type="button">◖)) Listen to the Task</button>
-        <audio preload="none" data-src="assets/round-02-instructions.mp3"></audio>
-        <p class="audio-status" role="status"></p>
-      </section>
-      <section class="video-section">
-       
+        <h1><span id="title1">FOLLOW MY</span> <mark id="title2">STEPS</mark></h1>
+
+        <section class="round-task" aria-labelledby="task-heading">
+          <div class="task-copy">
+            <h2 id="task-heading">Your task</h2>
+            <p>Find all my footprints! Each has a letter. Put the letters in the right order to spell a secret word. It will tell you where your gift is hidden. Good luck, little detective!</p>
+          </div>
+          <button class="listen" type="button">◖)) Listen to the Task</button>
+          <audio preload="none" data-src="assets/round-02-instructions.mp3"></audio>
+          <p class="audio-status" role="status"></p>
+        </section>
+
         <div class="video-wrap">
           <video
             id="story"
+            aria-label="Mr. Hush Round 2 story"
             controls
             playsinline
             preload="none"
@@ -42,13 +40,11 @@
             data-src="assets/Video_round2.mp4"
           ></video>
         </div>
-      </section>
 
-      <footer id="footer">New Story · Christmas Surprise · Round 2</footer>
+        <footer id="footer">New Story · Christmas Surprise · Round 2</footer>
       </main>
     </div>
 
     <script type="module" src="/shared/round.js" data-round="2"></script>
   </body>
-
 </html>
