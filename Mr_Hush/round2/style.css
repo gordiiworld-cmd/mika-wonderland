@@ -200,3 +200,22 @@ footer {
     max-width: none;
   }
 }
+.round-task { width: 100%; margin: 24px auto 0 }
+@media (min-width: 900px) {
+  .round-task { width: 75%; }
+}
+.listen {
+  display: block;
+  margin: 0 auto;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 2px solid var(--violet);
+  border-radius: 10px;
+  background: rgba(164, 128, 220, .15);
+  color: var(--ink);
+  font-weight: 700;
+}
+.listen:hover { background: var(--violet) }
+.listen:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
+.audio-status { text-align: center; font-size: 15px }
+.audio-status:empty { display: none }

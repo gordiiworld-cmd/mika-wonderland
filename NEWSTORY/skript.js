@@ -1,6 +1,5 @@
 const CONFIG = {
   assets: {
-    logo: "",
     logoLight: "",
     videoDesktop: "assets/Video_desktop_hero.mp4",
     videoMobile: "assets/Video_mobile_hero.mp4",

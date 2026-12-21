@@ -37,6 +37,7 @@ for (const k of [
   "footer",
 ])
   $(k).textContent = config[k];
+$("story").poster = $("story").dataset.poster;
 $("story").src = config.video;
 const png = new Set(["heart", "star", "gear", "key"]);
 const icon = (n) => {
