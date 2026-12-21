@@ -190,7 +190,6 @@ p {
 }
 .media-slot {
   aspect-ratio: 16/9;
-  border: 1px dashed currentColor;
   border-radius: 20px;
   display: flex;
   align-items: center;

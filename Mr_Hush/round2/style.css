@@ -63,6 +63,7 @@ mark {
   padding: 0 0.12em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+  padding-top: 10px;
 }
 
 h2 {
