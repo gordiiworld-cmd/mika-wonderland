@@ -229,3 +229,42 @@ footer {
 .audio-status:empty {
   display: none;
 }
+#round-content main .top-bar,
+#round-content main header,
+#round-content main .round {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+#round-content main .round-task {
+  position: static !important;
+  display: block !important;
+  width: 100% !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+#round-content main .round-task h2 {
+  position: static !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+#round-content main .round-task p {
+  position: static !important;
+  float: none !important;
+  width: auto !important;
+}
+
+#round-content main .listen {
+  display: block !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  margin: 18px auto 0 !important;
+  background: rgba(164, 128, 220, 0.15) !important;
+  writing-mode: horizontal-tb !important;
+}
