@@ -1,3 +1,4 @@
+const { purchaseRecord } = require("./conversions.js");
 const { parseDay, todayIn } = require("./dates.js");
 const { randomUUID } = require("node:crypto");
 const { purchaseEmail } = require("./email.js");
@@ -79,7 +80,8 @@ async function fulfill(event, { db, send }) {
         tx.set(customer, { Mr_Hush_passes: [...passes, { id: session.id, startsAt, expiresAt, timeZone }] }, { merge: true });
       }
     }
-    tx.set(ref, { eventId: event.id, claim, leaseUntil: Date.now() + 120000 }, { merge: true });
+    const tracking = receipt.exists ? {} : purchaseRecord(session);
+    tx.set(ref, { eventId: event.id, claim, leaseUntil: Date.now() + 120000, ...tracking }, { merge: true });
     return order;
   });
   if (!delivery) return;

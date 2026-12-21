@@ -4,6 +4,7 @@ const express = require("express");
 const source = path.dirname(fs.realpathSync(__filename));
 const { registerQuest } = require(path.join(source, "quest.js"));
 const { fulfill } = require(path.join(source, "orders.js"));
+const { registerConversions } = require(path.join(source, "conversions.js"));
 
 function createApp(services) {
   const app = express();
@@ -32,6 +33,7 @@ function createApp(services) {
 
   app.use(express.json({ limit: "4kb", inflate: false }));
   registerQuest(app, services);
+  registerConversions(app, services.db);
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     const status = [400, 413, 415].includes(error.status) ? error.status : 500;
