@@ -40,7 +40,6 @@ video {
   object-fit: contain;
   background: #111;
   border-radius: 20px;
-  box-shadow: 0 8px 0 var(--ink);
 }
 
 @media (min-width: 900px) {
