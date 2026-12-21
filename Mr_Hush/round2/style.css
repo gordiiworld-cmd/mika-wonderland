@@ -4,7 +4,7 @@
   --ink: #111111;
   --pink: #fc67b4;
   --violet: #a480dc;
-
+  --lime: #dcdf5a;
   --font: Montserrat, Arial, sans-serif;
 }
 
@@ -51,17 +51,16 @@ header {
 
 h1 {
   font-size: clamp(38px, 6vw, 62px);
-  line-height: 1.08;
   margin: 12px 0 22px;
   font-weight: 900;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
 }
 
 mark {
-  background: var(--pink);
+  background: var(--lime);
   color: inherit;
   border-radius: 6px;
-  padding: 0.04em 0.18em;
+  padding: 0 0.12em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
