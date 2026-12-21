@@ -6,7 +6,7 @@ const config = {
   watch: "Watch the Story",
   task: "Crack the Gift Code!",
   instruction:
-    "Start with the Christmas tree. Connect the gifts by matching the symbols until you reach the key. Tap the gifts in order to collect the letters. Then tap UNLOCK!",
+    "Look at the nine gifts. Each gift has two symbols and one letter. Find the gift with the Christmas tree and tap it. Then find the next gift with a matching symbol and tap it. Keep going until you spell a secret five-letter word.When you're done, tap UNLOCK!",
   footer: "New Story · Christmas Surprise · Round 1",
   video: "assets/Video_round1.mp4",
   answer: "STEPS",
@@ -36,7 +36,6 @@ for (const k of [
   "footer",
 ])
   $(k).textContent = config[k];
-$("story").poster = "assets/poster.jpg";
 $("story").src = config.video;
 const png = new Set(["heart", "star", "gear", "key"]);
 const icon = (n) => {
