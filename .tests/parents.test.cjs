@@ -28,9 +28,9 @@ test("materials access before play, expiry, and file selection", async () => {
   req.user.email_verified = false;
   assert.equal(await check(), 403);
   req.user.email_verified = true;
-  req.body.file = "printable";
+  req.body.file = "letter";
   assert.equal(await check(), 404);
-  purchaseFiles.push({ filename: "PRINTABLE.pdf", content: Buffer.from("kit") });
+  purchaseFiles.push({ filename: "letter.pdf", content: Buffer.from("kit") });
   assert.equal(await check(), purchaseFiles[1].content);
   req.body = {};
   assert.match((await check()).redirect, /^\/waiting/);

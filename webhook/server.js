@@ -47,10 +47,10 @@ function readPurchaseFiles(directory) {
     console.warn("Parent Guide unavailable in the parent library");
     return [];
   }
-  const names = ["PARENT GUIDE.pdf", "PRINTABLE.pdf"];
+  const names = ["PARENT GUIDE.pdf", "letter.pdf", "footprints.pdf", "single.pdf", "double.pdf"];
   return names.flatMap((filename, index) => {
     const file = path.join(directory, filename);
-    if (index === 1 && !fs.existsSync(file)) return [];
+    if (index > 0 && !fs.existsSync(file)) return [];
     const content = fs.readFileSync(file);
     if (content.subarray(0, 5).toString() !== "%PDF-") throw Error("Invalid quest PDF");
     return [{ filename, content, contentType: "application/pdf" }];

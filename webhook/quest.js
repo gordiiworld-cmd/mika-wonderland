@@ -63,7 +63,7 @@ function registerQuest(app, { db, auth, send, purchaseFiles = [] }) {
       const until = materialsUntil(data);
       if (!until) return res.sendStatus(403);
       const files = purchaseFiles.map(file => ({
-        id: file.filename === "PARENT GUIDE.pdf" ? "guide" : "printable", file,
+        id: file.filename === "PARENT GUIDE.pdf" ? "guide" : file.filename.slice(0, -4), file,
       }));
       if (req.body.file === undefined) {
         return res.json({ files: files.map(item => item.id), remaining: until - Date.now() });

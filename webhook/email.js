@@ -18,7 +18,7 @@ function questEmail(type, { email, link, startsAt, expiresAt, timeZone = "UTC" }
       subject: "Your three-day Mr. Hush pass is ready",
       label: "MR. HUSH  /  YOUR QUEST PASS",
       title: "Congratulations!",
-      intro: "Your Mr. Hush adventure is booked. Sign in with your checkout email to view or download the Parent Guide now. The game opens on your start date. Save your PDFs before your pass ends.",
+      intro: "Your Mr. Hush adventure is booked. Sign in with your checkout email to view or download the Parent Guide, intro letter, A–Z footprints and gift cards now. The game opens on your start date. Save your PDFs before your pass ends.",
       button: "Enter Mr. Hush",
       note: "First visit? Choose “Set your quest password” on the sign-in page, then check your inbox to verify your email.",
     },
