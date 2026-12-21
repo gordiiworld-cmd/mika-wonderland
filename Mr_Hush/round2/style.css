@@ -88,7 +88,6 @@ h2 b {
   border-radius: 20px;
   overflow: hidden;
   background: #111;
-  box-shadow: 0 8px 0 var(--ink);
 }
 
 video {
