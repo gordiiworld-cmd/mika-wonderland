@@ -172,6 +172,23 @@ p {
   align-items: center;
   margin: 26px 0 12px;
 }
+.hero .actions {
+  display: grid;
+  gap: 14px;
+}
+.hero .cta {
+  font-size: clamp(17px, 1.5vw, 20px);
+  padding: 17px 20px;
+}
+.hero .cta.outline {
+  color: var(--lime);
+  font-weight: 500;
+}
+.hero .discover {
+  justify-self: center;
+  font-size: 14px;
+  text-underline-offset: 3px;
+}
 .section {
   padding-block: clamp(64px, 8vw, 112px);
 }
@@ -467,9 +484,6 @@ summary:focus-visible {
   }
   .offer .cta {
     width: 100%;
-  }
-  .hero .actions .cta {
-    flex: 1 1 auto;
   }
   .eyebrow {
     font-size: 11px;
